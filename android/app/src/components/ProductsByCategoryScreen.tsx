@@ -74,9 +74,11 @@ export default function ProductsByCategoryScreen() {
 
 const styles = StyleSheet.create({
   card: {
+    marginLeft: CARD_MARGIN,
+    marginRight: CARD_MARGIN,
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    padding: 10,
     marginVertical: CARD_MARGIN / 2,
     borderRadius: 12,
     backgroundColor: '#fff',

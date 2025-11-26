@@ -18,8 +18,8 @@ const Header = () => {
     );
     const handleLogout = async () => {
         await AsyncStorage.removeItem('loggedInUser');
-        setUser(null); // Xóa thông tin người dùng trong state
-        navigation.navigate('LoginSqlite'); // Điều hướng về trang Login lưu db bằng AsyncStorage
+        setUser(null);
+        navigation.navigate('LoginSqlite');
     };
     return (
         <View style={styles.header}>

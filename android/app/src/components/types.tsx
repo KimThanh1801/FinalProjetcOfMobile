@@ -1,4 +1,5 @@
 import { ImageSourcePropType } from 'react-native';
+import { User } from './database';
 
 export interface Product1 {
   id: string;
@@ -16,7 +17,7 @@ export interface Product {
 }
 
 export type HomeStackParamList = {
-  Home: undefined;
+  HomeTab: { user: User } | undefined;
   Details: { product: Product1 };
   Accessory: undefined;
   Fashion: undefined;
@@ -29,4 +30,7 @@ export type HomeStackParamList = {
   EditUser: { userId: number };
   ProductManagement: { categoryId: number };
   ProductsByCategory: { categoryId: number };
+  Sanpham3Sqlite: undefined;
+  Cart: { product: Product } | undefined;
+
 };

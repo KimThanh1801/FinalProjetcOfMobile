@@ -1,26 +1,43 @@
+// // App.tsx
 // import React from 'react';
 // import { NavigationContainer } from '@react-navigation/native';
-// import AppNavigatorProduct from './android/app/src/components/AppNavigatorProduct'; 
+// import AppTabs from './android/app/src/components/AppTabs';
 
-// const App = () => {
+// export default function App() {
 //   return (
 //     <NavigationContainer>
-//       <AppNavigatorProduct />
+//       <AppTabs />
 //     </NavigationContainer>
 //   );
-// };
+// }
 
-// export default App;
+// import React from 'react';
+// import { NavigationContainer } from '@react-navigation/native';
+// import RootNavigator from './android/app/src/components/Admin/RootNavigator';
 
-// App.tsx
+// export default function App() {
+//   return (
+//     <NavigationContainer>
+//       <RootNavigator />
+//     </NavigationContainer>
+//   );
+// }
+
+
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import AppTabs from './android/app/src/components/AppTabs';
+import RootNavigator from './android/app/src/components/Admin/RootNavigator';
+import { UserProvider } from './android/app/src/components/Cart/UserContext';
+import { CartProvider } from './android/app/src/components/Cart/CartContext';
 
 export default function App() {
   return (
     <NavigationContainer>
-      <AppTabs />
+      <UserProvider>
+        <CartProvider>
+          <RootNavigator />
+        </CartProvider>
+      </UserProvider>
     </NavigationContainer>
   );
 }

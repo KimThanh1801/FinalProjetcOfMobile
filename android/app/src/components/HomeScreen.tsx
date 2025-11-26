@@ -1,5 +1,5 @@
 // HomeScreen.tsx
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   Text,
@@ -7,17 +7,22 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Dimensions
+  Dimensions,
+  Alert
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from './AppNavigatorProduct';
 import { Product } from './database';
 import Header from './Header';
-type HomeScreenProps = NativeStackScreenProps<RootStackParamList, 'Home'>;
+import { UserContext } from './Cart/UserContext';
+
+type HomeScreenProps = NativeStackScreenProps<RootStackParamList, 'HomeTab'>;
+
 const { width } = Dimensions.get('window');
 const NUM_COLUMNS = 2;
 const CARD_MARGIN = 12;
 const CARD_WIDTH = (width - (NUM_COLUMNS + 1) * CARD_MARGIN) / NUM_COLUMNS;
+
 const products: Product[] = [
   { id: 1, name: 'Áo Thun Nam', price: 200000, img: 'hinh1.jpg', categoryId: 1 },
   { id: 2, name: 'Giày Sneakers', price: 1200000, img: 'hinh2.jpg', categoryId: 2 },
@@ -28,9 +33,12 @@ const products: Product[] = [
   { id: 7, name: 'Kính Mát', price: 900000, img: 'hinh1.jpg', categoryId: 7 },
   { id: 8, name: 'Áo Khoác Gió', price: 650000, img: 'hinh2.jpg', categoryId: 8 },
 ];
-const HomeScreen = ({ navigation }: HomeScreenProps) => {
+
+const HomeScreen = ({ navigation }: any) => {
   const [activeMenu, setActiveMenu] = useState('Home');
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const { currentUser, loading } = useContext(UserContext);
+
   const getImageSource = (img: string) => {
     switch (img) {
       case 'hinh1.jpg': return require('./images/hinh1.jpg');
@@ -38,36 +46,53 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
       default: return require('./images/hinh1.jpg');
     }
   };
+
   const renderProduct = ({ item }: { item: Product }) => (
-    <Pressable
-      onPress={() => navigation.navigate('Details', { product: item })}
-      onPressIn={() => setHoveredId(item.id)}
-      onPressOut={() => setHoveredId(null)}
-      style={[
-        styles.productCard,
-        hoveredId === item.id && styles.productCardHovered
-      ]}
-    >
-      <Image source={getImageSource(item.img)} style={styles.productImage} />
-      <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
-      <Text style={styles.productPrice}>{item.price.toLocaleString()} đ</Text>
-      <View style={styles.buyButton}>
-        <Text style={styles.buyButtonText}>Mua Ngay</Text>
+    <View style={styles.productCardContainer}>
+      <View style={[styles.productCard, hoveredId === item.id && styles.productCardHovered]}>
+        <Pressable
+          onPress={() => navigation.navigate('Details', { product: item })}
+          onPressIn={() => setHoveredId(item.id)}
+          onPressOut={() => setHoveredId(null)}
+          style={{ flex: 1 }}
+        >
+          <Image source={getImageSource(item.img)} style={styles.productImage} />
+          <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
+          <Text style={styles.productPrice}>{item.price.toLocaleString()} đ</Text>
+        </Pressable>
+
+        <Pressable
+          style={[
+            styles.buyButton,
+            (!currentUser || loading) && { backgroundColor: '#ccc' }
+          ]}
+          onPress={() => {
+            if (!currentUser) return; // chỉ navigate khi có user
+            navigation.navigate('Cart', { product: item });
+          }}
+          disabled={!currentUser || loading}
+        >
+          <Text style={styles.buyButtonText}>Mua Ngay</Text>
+        </Pressable>
+
+
       </View>
-    </Pressable>
+    </View>
   );
+
   return (
     <View style={styles.container}>
       <Image source={require('./images/hinh1.jpg')} style={styles.banner} />
       <Header />
       <Text style={styles.welcomeText}>Chào mừng đến với cửa hàng thời trang ABC!</Text>
+
       <View style={styles.menuContainer}>
-        {['Home', 'About', 'Sanpham3Sqlite'].map((title) => {
-          // Xác định tên màn hình thực tế trong navigator
+        {['Home', 'About', 'Product'].map((title) => {
           let screenName: keyof RootStackParamList;
           if (title === 'About') screenName = 'About';
-          else if (title === 'Sanpham3Sqlite') screenName = 'Sanpham3Sqlite';
-          else screenName = 'Home';
+          else if (title === 'Product') screenName = 'Sanpham3Sqlite';
+          else screenName = 'HomeTab';
+
           return (
             <Pressable
               key={title}
@@ -77,20 +102,20 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
               ]}
               onPress={() => {
                 setActiveMenu(title);
-                navigation.navigate(screenName); // Navigate tới màn hình đúng
+                navigation.navigate(screenName);
               }}
             >
               <Text style={[
                 styles.menuText,
                 activeMenu === title ? styles.activeMenuText : null
               ]}>
-                {title === 'Sanpham3Sqlite' ? 'Product' :
-                  title === 'About' ? 'About' : 'Home'}
+                {title}
               </Text>
             </Pressable>
           );
         })}
       </View>
+
       <FlatList
         data={products}
         keyExtractor={(item) => item.id.toString()}
@@ -101,11 +126,9 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
     </View>
   );
 };
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F9FAFB'
-  },
+  container: { flex: 1, backgroundColor: '#F9FAFB' },
   banner: {
     width: '100%',
     height: 120,
@@ -114,12 +137,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 15,
     marginBottom: 10
   },
-  menuContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingVertical: 12,
-    marginHorizontal: 10,
-  },
+  menuContainer: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12, marginHorizontal: 10 },
   menuItem: {
     paddingVertical: 10,
     paddingHorizontal: 18,
@@ -145,7 +163,6 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
   listContainer: { paddingHorizontal: CARD_MARGIN, paddingBottom: 20 },
-  // CARD
   productCard: {
     width: CARD_WIDTH,
     backgroundColor: '#FFFFFF',
@@ -158,7 +175,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 5,
-    transition: 'all 0.2s', // React Native không hỗ trợ, nhưng giữ style
   },
   productCardHovered: {
     elevation: 12,
@@ -167,26 +183,9 @@ const styles = StyleSheet.create({
     shadowRadius: 15,
     transform: [{ scale: 1.03 }]
   },
-  productImage: {
-    width: CARD_WIDTH - 40,
-    height: 100,
-    borderRadius: 15,
-    marginBottom: 8,
-    resizeMode: 'cover'
-  },
-  productName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 4
-  },
-  productPrice: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#EF4444',
-    marginBottom: 8
-  },
+  productImage: { width: CARD_WIDTH - 40, height: 100, borderRadius: 15, marginBottom: 8, resizeMode: 'cover' },
+  productName: { fontSize: 14, fontWeight: '600', color: '#111827', textAlign: 'center', marginBottom: 4 },
+  productPrice: { fontSize: 12, fontWeight: '500', color: '#EF4444', marginBottom: 8, textAlign: 'center' },
   buyButton: {
     backgroundColor: '#FF69B4',
     paddingVertical: 10,
@@ -196,11 +195,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  buyButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 14
-  },
+  buyButtonText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  productCardContainer: { margin: CARD_MARGIN / 2, alignItems: 'center', width: CARD_WIDTH },
 });
 
 export default HomeScreen;

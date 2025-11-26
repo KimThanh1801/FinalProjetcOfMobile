@@ -71,8 +71,6 @@ import React from 'react';
 import { Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeStackScreen from './HomeStackScreen';
-// import SignupScreen from './dbAsyncStorage/SignupScreen';
-// import LoginScreen from './dbAsyncStorage/LoginScreen';
 import LoginSqlite from './dbSqlite/LoginSqlite';
 import SignupSqlite from './dbSqlite/SignupSqlite';
 import Sanpham3Sqlite from './Sanpham3Sqlite';
@@ -101,18 +99,6 @@ const AppTabs = () => {
           ),
         }}
       />
-      {/*-----Tab dùng cho Signup và Login----- */}
-      {/* <Tab.Screen
-        name="Signup"
-        component={SignupScreen}
-        options={{ title: 'Signup' }}
-      />
-      <Tab.Screen
-        name="Login"
-        component={LoginScreen}
-        options={{ title: 'Login' }}
-      /> */}
-      {/*-----Tab dùng cho Signup và Login bằng Sqlite---- */}
       <Tab.Screen
         name="SignupSqlite"
         component={SignupSqlite}
@@ -123,15 +109,6 @@ const AppTabs = () => {
           ),
         }}
       />
-      {/* <Tab.Screen
-        name="Sanpham3Sqlite"
-        component={Sanpham3Sqlite}
-        options={{ title: 'Sản phẩm',
-          tabBarIcon: ({ color, size }) => (
-            <Text style={{ fontSize: size, color }}>🛒</Text> // Unicode 🔒
-          ),
-         }}
-      /> */}
      <Tab.Screen
         name="LoginSqlite"
         component={LoginSqlite}
@@ -141,6 +118,7 @@ const AppTabs = () => {
           ),
          }}
       />
+      
     </Tab.Navigator>
   );
 };

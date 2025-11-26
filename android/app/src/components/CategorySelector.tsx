@@ -28,7 +28,13 @@ const CategorySelector: React.FC<Props> = ({ categories, selectedId, onSelect })
 };
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  container: { flexDirection: 'row', 
+    flexWrap: 'wrap', 
+    gap: 10,
+    marginBottom: 20,
+    
+  },
+
   button: {
     paddingVertical: 8,
     paddingHorizontal: 14,

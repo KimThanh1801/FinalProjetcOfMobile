@@ -63,6 +63,7 @@ const ProductDetailScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
+    height: '100%',
     padding: 16,
     backgroundColor: '#F9FAFB',
     alignItems: 'center', // căn giữa tất cả các phần tử theo chiều ngang
